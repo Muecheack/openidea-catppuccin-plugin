@@ -1,7 +1,7 @@
 # Catppuccin for OpenIDEA
 
-四个 Catppuccin 口味（flavour），每个都设满 OpenIDEA 全部 **224 个可主题化 token**
-（117 个 UI token + 107 个编辑器/语法/ANSI token）：
+四个 Catppuccin 口味（flavour），每个都设满 OpenIDEA v0.1.61 的全部 **300 个可主题化
+token**（147 个 UI token + 153 个编辑器/语法/ANSI token）：
 
 | 主题 | `kind` | 底色 |
 |---|---|---|
@@ -25,7 +25,7 @@
 **方式二：打成签名包**
 ```sh
 openidea-plugin pack . --key muecheack.key --publisher muecheack
-# -> muecheack.catppuccin-1.0.0.oiplugin   (signed by muecheack)
+# -> muecheack.catppuccin-1.1.0.oiplugin   (signed by muecheack)
 ```
 然后用 *Install Plugin from Package File…* 选它。私钥只留在本机：`*.key` 已在 `.gitignore` 里。
 
@@ -46,10 +46,10 @@ openidea-plugin check .         # 装之前先按 IDE 的规则校验一遍
 
 ```
 plugin.toml                             清单：4 条 [[contributes.themes]]
-themes/catppuccin-<flavour>.theme.json  117 个 UI token
-themes/catppuccin-<flavour>.scheme.json 107 个语法/编辑器/ANSI token
+themes/catppuccin-<flavour>.theme.json  147 个 UI token
+themes/catppuccin-<flavour>.scheme.json 153 个语法/编辑器/ANSI token
 tools/palette.json                      Catppuccin 官方调色板（26 色 × 4 口味 + ANSI）
-tools/tokens.txt                        OpenIDEA 的 382 个 CSS 变量名，用来防止拼错
+tools/tokens.txt                        OpenIDEA v0.1.61 的 514 个 CSS 变量名，用来防止拼错
 tools/gen_themes.py                     生成器：调色板 + 映射 → 8 个 JSON
 tools/check_manifest.py                 按注册表规则校验清单（0.2 格式）
 tools/preview.py                        渲染上面的预览图
@@ -61,7 +61,10 @@ IDE 安装时只复制 `plugin.toml` 引用到的文件，`tools/` 不会进插�
 
 ## 版本兼容（重要）
 
-目标版本：**OpenIDEA 0.1.37**（实测安装版本）。
+当前维护基线是 **OpenIDEA v0.1.61**，它实现插件 API **1.24.0**。
+`plugin.toml` 里的 `engines.openidea = "^1.0"` 约束的是插件 API，不是应用版本号；
+所以应用版本仍是 `0.1.x` 并不矛盾。完整 300 token 覆盖以 v0.1.61 的 `tokens.css`
+和官方主题模板为准。
 
 ### id 为什么带点
 
@@ -74,9 +77,8 @@ if !manifest.id.starts_with(&format!("{publisher}.")) {
 }
 ```
 
-publisher 是 `muecheack`，所以 id 必须是 `muecheack.` 开头。而 0.1.x 把 id 校验成
-`[a-z0-9][a-z0-9_-]*`（不许点），于是**签名和 0.1.x 互斥**：0.1.x 时代没有签名这条路，
-带点 id 也装不进 0.1.x。本插件因此要求 **OpenIDEA 1.x**。
+publisher 是 `muecheack`，所以 id 必须是 `muecheack.` 开头。早期 OpenIDEA 不接受带点的
+插件 id，也没有发布者签名命名空间；支持当前清单和签名机制的 OpenIDEA 才应安装这个签名包。
 
 ### 清单是 0.2 格式（上架必需）
 
@@ -87,21 +89,22 @@ check` 也只给一句提示，但社区注册表用的 `openidea-plugin index` 
 第二道关：
 
 ```
-error: .../muecheack.catppuccin-1.0.0.oiplugin: plugin.toml uses the 0.1 format
+error: .../muecheack.catppuccin-1.1.0.oiplugin: plugin.toml uses the 0.1 format
 ```
 
 所以想进 [openidea-plugins](https://github.com/l0ng-ai/openidea-plugins) 索引，清单必须是 0.2。
 
 ### Token 覆盖
 
-0.1.37 的 `tokens.css` 含全部 **224** 个 token（包括 0.1.33 才加的 `--syn-global`），
-所以四个口味是满覆盖，不会有落空的 token。
+OpenIDEA v0.1.61 的 `tokens.css` 中有 **300** 个随主题重定义的 token，完整的
+`harbor-night` 模板也恰好覆盖这 300 个；四个口味逐项写满，不留回退值。v0.1.61 随包发布的
+英文主题文档仍写着旧的 256 项，因此升级时以 `tokens.css` 和该模板为准。
 
 ### 打包与签名
 
 ```sh
 openidea-plugin pack . --key muecheack.key --publisher muecheack
-# -> muecheack.catppuccin-1.0.0.oiplugin   (signed by muecheack)
+# -> muecheack.catppuccin-1.1.0.oiplugin   (signed by muecheack)
 ```
 
 `*.key` 与 `*.oiplugin` 都在 `.gitignore` 里：**私钥绝不入库**，包发到 GitHub Releases。
@@ -118,9 +121,7 @@ openidea-plugin check *.oiplugin    # 包文件，按安装时的规则
 python tools/gen_themes.py --check  # 主题文件与生成器是否一致
 ```
 
-> 历史坑：这个项目最初在 **0.1.32** 上装不上，因为 CLI/脚手架是 1.x 时代的，撞了三处
-> 错位——`categories` 字段、带点 id、签名命名空间。`tools/check_manifest.py` 就是当时
-> 加的守门员：`openidea-plugin check` 会放行一些旧 IDE 不认的东西，它不会。
+GitHub Actions 的 `validate` 工作流会运行前两项检查，防止生成文件、token 集合和清单漂移。
 
 ## 映射原则
 
@@ -144,15 +145,17 @@ python tools/gen_themes.py --check  # 主题文件与生成器是否一致
 | 用途 | 颜色 |
 |---|---|
 | 强调色 `--accent` | `mauve`（Catppuccin 的标志色） |
-| 链接 | `blue` |
-| 错误 / 警告 / 成功 | `red` / `yellow` / `green` |
+| 链接 / 悬停 | `blue` / `sky`（已访问没有独立 token） |
+| 错误 / 警告 / 成功 / 信息 | `red` / `yellow` / `green` / `teal` |
 | 光标 `--caret` | `rosewater`（style guide：Cursor） |
 | 当前行 | `text` @ 10%（style guide：Cursor Line） |
 | 编辑器选区 | `overlay2` @ 30%（style guide：20–30%） |
-| 行号 | `overlay0` / `overlay1` |
+| 行号 / 当前行行号 | `overlay1` / `lavender` |
+| 搜索 / 当前搜索项 | `teal` / `red` 的透明底，文字仍为 `text` |
 | 文本层级 | `text` → `subtext1` → `subtext0` → `overlay1` → `overlay0` |
 
-**语法高亮**直接照抄 style guide 的 Code Editors 表：
+**语法高亮**按 style guide 的 Code Editors 表映射；OpenIDEA 没有独立 token 的语义
+（例如宏和通用运算符）无法单独设置：
 
 | 语法元素 | 颜色 | 语法元素 | 颜色 |
 |---|---|---|---|
@@ -160,14 +163,18 @@ python tools/gen_themes.py --check  # 主题文件与生成器是否一致
 | 字符串 | `green` | 参数 | `maroon` |
 | 类型、类、注解 | `yellow` | 内置 | `red` |
 | 常量、数字 | `peach` | 属性 | `blue` |
-| 转义、正则 | `pink` | 宏 | `rosewater` |
-| 注释 | `overlay2`（斜体） | 运算符 | `sky` |
-| 括号、分隔符 | `overlay2` | 标签 tag | `mauve` |
+| 转义、正则 | `pink` | 文档注释标签 | `pink` |
+| 注释 | `overlay2`（斜体） | 文档注释标记 | `mauve` |
+| 普通括号、分隔符 | `overlay2` | 彩色括号 1–5 | `red` → `peach` → `yellow` → `green` → `sapphire` |
+| 标签 tag | `mauve` | 彩虹高亮 1–5 | 同上 |
 
 **调色板里没有的色阶**（比如 10% 透明度的当前行、diff 背景、反馈条底色）用
 `rgba(<调色板颜色>, α)` 混出来，这样四个口味都能自动跟着走，而不会写死成某个口味的数。
+diff 的填充色使用 18%、条纹使用 25%，都落在官方 change/insert/remove 的 10–25%
+范围内，并保留足够的层级差。搜索使用 `teal` / `red`；深色口味为实色配 `base` 字，
+浅色口味以及直接盖在编辑器文字上的搜索背景使用 tint，兼顾官方色相和正文可读性。
 
-**一处刻意的偏离：** 状态栏计数徽章用 `subtext1` 底 + `base` 字，而不是
+**可读性取舍：** 状态栏计数徽章用 `subtext1` 底 + `base` 字，而不是
 `surface2` + `text`——后者在 Latte 上只有 3.69:1，过不了 WCAG AA，前者四个口味
 都 ≥ 5.2:1。
 
@@ -182,11 +189,11 @@ python tools/preview.py --out preview.png
 生成器会做这些检查，任一失败就非零退出：
 
 - 每个 token 名必须出现在 `tools/tokens.txt`（防止 `--bg-eleve` 这种拼错静默失效）
-- UI 恰好 117 个、scheme 恰好 107 个，且两文件不重叠
+- UI 恰好 147 个、scheme 恰好 153 个，且两文件不重叠
 - 值的合法性按 `crates/ide-host/src/plugins/theme.rs` 的 `is_safe_value` 来：
   禁止 `url(` / `image(` / `@import` / `expression(` / `;` / `{}` / `<>` / `\`，长度 ≤ 256
 - 十六进制统一小写
-- **正文文字**对比度必须 ≥ 4.5:1（WCAG AA）
+- **正文文字**对比度必须 ≥ 4.5:1（WCAG AA；`rgba` 背景会先叠到 island 色上再计算）
 
 ## 自己做一个主题插件的思路
 
@@ -196,11 +203,12 @@ python tools/preview.py --out preview.png
    ```sh
    openidea-plugin new my-theme --template theme --id my-theme --name "My Theme"
    ```
-   或用官方的完整范例 `plugins/official/harbor-night`（它把每个 token 都写满了，最适合抄）。
+   模板会生成官方完整的 `harbor-night`（把每个 token 都写满，最适合照着改）。
 
-2. **搞清楚 token** 读 `docs/plugins/themes.md`。里面的 Token Reference 是自动生成的，
-   224 个 token 按 Surfaces / Lines / Text / Accent / Status / Vcs / Syntax / Editor /
-   ANSI 分组，还列了 Islands Dark 和 Islands Light 的取值——**这就是你的参照系**：
+2. **搞清楚 token** 读对应 OpenIDEA 版本里的 `tokens.css` 和完整主题模板
+   `crates/ide-host/src/bin/openidea-plugin/theme-template/`。Token Reference 按
+   Surfaces / Lines / Text / Accent / Status / Vcs / Syntax / Editor / ANSI 分组，
+   还列了 Islands Dark 和 Islands Light 的取值——**这就是你的参照系**：
    拿你新主题的深色版对着 Islands Dark 一格一格换。
 
 3. **别从零开始映射** 文档里有两张现成的映射表：
@@ -214,7 +222,7 @@ python tools/preview.py --out preview.png
 4. **`kind` 必须诚实** 浅色主题写 `light`。`kind` 决定用哪套内置底图和图标；
    主题没写的 token 会继承该 kind 的内置值。
 
-5. **写满 224 个 token** 只写十几个也能用（缺的继承内置值），但 IDE 以后调色板一变
+5. **写满当前版本的全部 token** 只写十几个也能用（缺的继承内置值），但 IDE 以后调色板一变
    你的主题就会花。写满才稳。
 
 6. **校验再装** `openidea-plugin check .`——它按 IDE 安装时的规则读清单、解析 JSON、

@@ -43,6 +43,7 @@ def load(flavour: str) -> dict[str, str]:
     toks = {**theme["tokens"], **scheme["tokens"]}
     toks["__title"] = theme["name"]
     toks["__kind"] = theme["kind"]
+    toks["__token_count"] = str(len(theme["tokens"]) + len(scheme["tokens"]))
     return toks
 
 
@@ -192,7 +193,8 @@ def render(t: dict[str, str]) -> Image.Image:
         y = top + i * lh
         if i == 3:  # current line
             d.rectangle([ed[0] + 2, y - 3, ed[2] - 2, y + lh - 4], fill=line_bg)
-        d.text((ed[0] + 10, y), str(i + 1), font=f_mono, fill=solid(t["--fg-line-number"]))
+        number_token = "--fg-line-number-current" if i == 3 else "--fg-line-number"
+        d.text((ed[0] + 10, y), str(i + 1), font=f_mono, fill=solid(t[number_token]))
     cursor_x = ed[0] + gutter_w + 8
     # Selection on line 5, behind its text.
     sy = top + 4 * lh
@@ -214,7 +216,8 @@ def render(t: dict[str, str]) -> Image.Image:
     d.rounded_rectangle([px, py, px + pw, py + ph], 5, fill=blend(t["--bg-popup"], island),
                         outline=solid(t["--border-popup"]))
     d.text((px + 10, py + 8), "Catppuccin: Apply theme", font=f_ui, fill=solid(t["--fg"]))
-    d.text((px + 10, py + 26), "Mocha · 224 tokens", font=f_ui, fill=solid(t["--fg-muted"]))
+    d.text((px + 10, py + 26), f"Mocha · {t['__token_count']} tokens",
+           font=f_ui, fill=solid(t["--fg-muted"]))
     d.rounded_rectangle([px + 6, py + 6, px + pw - 6, py + 24], 4,
                         fill=blend(t["--bg-hover"], island))
 

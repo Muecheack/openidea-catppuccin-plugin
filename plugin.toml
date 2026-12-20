@@ -7,20 +7,20 @@
 # The id is `muecheack.catppuccin`, not `muecheack-catppuccin`: `openidea-plugin
 # pack --key` only signs plugins named `<publisher>.*` (a literal prefix match,
 # dot included), and the publisher key here is `muecheack`. A dot in the id needs
-# OpenIDEA 1.x — 0.1.x validated ids as `[a-z0-9][a-z0-9_-]*` and rejected it,
-# but 0.1.x could not sign a package at all, so a signed package implies 1.x.
+# a publisher-namespace-aware OpenIDEA release. `engines.openidea` below is the
+# plugin API version (1.x), which is independent from the app's 0.1.x version.
 #
 # Manifest format 0.2 (`engines.openidea`). The older 0.1 format still installs,
 # but `openidea-plugin index` — what the community registry runs — refuses it, so
 # a package that is going to be listed must be 0.2.
 id = "muecheack.catppuccin"
 name = "Catppuccin Theme"
-version = "1.0.0"
-description = "Catppuccin for OpenIDEA: Latte (light) plus Frappé, Macchiato and Mocha (dark), each setting 224 themeable tokens. Palette and style guide by the Catppuccin project (MIT)."
+version = "1.1.0"
+description = "Catppuccin for OpenIDEA: Latte (light) plus Frappé, Macchiato and Mocha (dark), each setting all 300 themeable tokens. Palette and style guide by the Catppuccin project (MIT)."
 authors = ["Catppuccin contributors (palette and style guide)"]
 homepage = "https://catppuccin.com"
 license = "MIT"
-change-notes = "1.0.0 — first release: all four flavours, UI and editor scheme."
+change-notes = "1.1.0 — align with the current Catppuccin style guide and OpenIDEA v0.1.61: full 300-token coverage, current search/diff colours, syntax colours for Python, Go, PHP and shell, repository colours, and refreshed previews."
 # Marketplace categories (up to 3): languages, themes, icon-themes, linters,
 # vcs, ai, frameworks, tools, other.
 categories = ["themes"]

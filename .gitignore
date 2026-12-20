@@ -4,3 +4,7 @@
 # Publisher signing keys — `openidea-plugin keygen` writes these. NEVER commit
 # them: a leaked key lets anyone sign packages as the publisher.
 *.key
+
+# Python bytecode from the maintenance tools.
+__pycache__/
+*.py[cod]
